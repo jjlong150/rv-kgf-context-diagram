@@ -26,6 +26,8 @@ Requests are queued. On a timer, the service calls a SaaS marketing CRM through 
 
 The data comes from the default [`Context Diagram Data.xlsx`](../../Context%20Diagram%20Data.xlsx) workbook in the repository root.
 
+To see this example in Graph Modeler without running anything, open [`context-diagram-model-and-data.json`](../../context-diagram-model-and-data.json) from the repository root. It holds the rows produced from the same workbook. Relationship Visualizer and Graph Modeler write the same knowledge graph for the same data, although details such as the timestamp differ.
+
 ## What the report shows
 
 The nine-page report follows the prompt's structure:
@@ -51,7 +53,7 @@ Relationship Visualizer can also publish an interactive SVG, with pan, zoom, fil
 - it contains JavaScript;
 - it only shows its icons when the `images/` folder is next to it.
 
-The PDF opens anywhere and looks the same everywhere. To see the interactive version, run the example yourself (see [Running the toolkit](../../docs/user-guide.md#running-the-toolkit)) and publish it as SVG.
+The PDF opens anywhere and looks the same everywhere. To see the interactive version, run the example yourself in Relationship Visualizer or Graph Modeler (see [Running the toolkit](../../docs/user-guide.md#running-the-toolkit)) and publish it as SVG.
 
 > [!NOTE]
 > The report is an AI-generated review of fictional sample data. It demonstrates the kind of output the prompt produces. It is not an assessment of any real system, and it does not replace review by a qualified architect.

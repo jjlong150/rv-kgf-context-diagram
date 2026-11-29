@@ -1,16 +1,20 @@
-# Context Diagrams and AI Architecture Review for Relationship Visualizer
+# Context Diagrams and AI Architecture Review for Relationship Visualizer and Graph Modeler
 
-Build IT [system context diagrams](https://en.wikipedia.org/wiki/System_context_diagram) in Excel, export them as an [RV-KGF](https://github.com/jjlong150/rv-kgf) JSON knowledge graph, and have an AI model write an independent architecture assessment from them.
+Build IT [system context diagrams](https://en.wikipedia.org/wiki/System_context_diagram) from an Excel workbook, export them as an [RV-KGF](https://github.com/jjlong150/rv-kgf) JSON knowledge graph, and have an AI model write an independent architecture assessment from them.
 
-[![Latest Release v1.0.0](https://img.shields.io/badge/Latest%20Release-v1.0.0%20(28%20Sep%202026)-brightgreen)](README.md)
+[![Latest Release v1.1.0](https://img.shields.io/badge/Latest%20Release-v1.1.0%20(29%20Nov%202026)-brightgreen)](CHANGELOG.md)
+[![Relationship Visualizer 11.1+](https://img.shields.io/badge/Relationship%20Visualizer-11.1%2B-217346)](https://exceltographviz.com)
+[![Graph Modeler 1.7+](https://img.shields.io/badge/Graph%20Modeler-1.7%2B-5b4bdb)](https://graphmodeler.com)
 [![MIT License](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
 [![Buy Me a Coffee](https://img.shields.io/badge/Buy%20Me%20a%20Coffee-ffdd00?&logo=buy-me-a-coffee&logoColor=black)](https://www.buymeacoffee.com/exceltographviz)
 
 ---
-This toolkit extends [Relationship Visualizer](https://exceltographviz.com), a free Excel workbook that draws diagrams with Graphviz. The toolkit has three parts:
+This toolkit extends [Relationship Visualizer](https://exceltographviz.com), a free Excel workbook that draws diagrams with Graphviz. It also runs in [Graph Modeler](https://graphmodeler.com), a desktop app for Windows, macOS and Linux by the same author that grew out of Relationship Visualizer. See [Choosing a tool](#choosing-a-tool).
+
+The toolkit has three parts:
 
 - **A data workbook** where you list actors, applications, data stores and the connections between them, along with facts about each one (data classification, PII, authentication, failure handling and more).
-- **A curated Relationship Visualizer style set** that turns each connection into a colored, labeled edge. Green means approved, amber means conditional or deprecated, and red means prohibited; a dashed line means a better alternative exists. 
+- **A curated style set** that turns each connection into a colored, labeled edge. Green means approved, amber means conditional or deprecated, and red means prohibited; a dashed line means a better alternative exists. 
   
   Each style also carries a description, and structured properties such as whether the protocol encrypts in transit.
 - **An architecture review prompt** that reads the exported knowledge graph and produces an assessment report. The report includes a component inventory, ratings for seven architecture qualities, a risk register, and mitigations 
@@ -23,17 +27,33 @@ This toolkit extends [Relationship Visualizer](https://exceltographviz.com), a f
 |---|---|
 | [Relationship Visualizer website](https://exceltographviz.com) | Documentation for the Excel workbook this toolkit is built on. |
 | [Relationship Visualizer on GitHub](https://github.com/jjlong150/ExcelToGraphviz) | Relationship Visualizer source code and releases. |
+| [Graph Modeler website](https://graphmodeler.com) | Documentation and downloads for the desktop app. |
 | [RV-KGF schema](https://github.com/jjlong150/rv-kgf)| Schema documentation of the *Relationship Visualizer Knowledge Graph Format* (i.e. the format of the JSON which the toolkit exports for AI review). |
+
+## Choosing a tool
+
+The data workbook, the styles, the SQL and the review prompt are the same in both tools, and both write the same RV-KGF knowledge graph for the same data. Choose the one that suits you.
+
+| | Relationship Visualizer | Graph Modeler |
+|---|---|---|
+| **What it is** | A macro-enabled Excel workbook (`Relationship Visualizer.xlsm`) | A desktop app that opens a JSON project file (`context-diagram-model-only.json`) |
+| **Cost** | Free, for any use | Free for personal, educational and other non-commercial use. Use at work [needs a commercial license](https://graphmodeler.com/pricing/). |
+| **Runs on** | Windows, for this toolkit (see [Quick start](#quick-start-with-relationship-visualizer)) | Windows, macOS and Linux |
+| **Needs Excel** | Yes | No. It reads the `.xlsx` data workbook directly. You still need something to edit the workbook, such as Excel or LibreOffice. |
+| **Needs Graphviz installed** | Yes | Only for PNG and PDF. It includes a copy of Graphviz that draws SVG. |
+| **Extras** | | [Simple mode](https://graphmodeler.com/docs/simple-mode/) for colleagues who only run the model, and [Save a copy for sharing](https://graphmodeler.com/docs/sharing/) |
+
+Relationship Visualizer is free and always will be, so you can use the toolkit without paying anything. Graph Modeler is an alternative, not a replacement.
 
 ## How it works
 
 ```mermaid
 flowchart LR
     DATA[Data workbooks]
-    subgraph RV[Relationship Visualizer]
-        SQL[SQL worksheet]
-        DW[Data worksheet]
-        ST[Styles worksheet]
+    subgraph RV[Relationship Visualizer or Graph Modeler]
+        SQL[SQL worksheet / tab]
+        DW[Data worksheet / tab]
+        ST[Styles worksheet / tab]
         PUB[Publish]
         SQL -->|run SQL| DW
         DW --> PUB
@@ -74,20 +94,20 @@ The knowledge graph export then makes the same model machine-readable, so an AI 
 
 ## Ontology, semantic model and knowledge graph
 
-The toolkit implements the three layers found in formal knowledge-graph projects, in plain Excel:
+The toolkit implements the three layers found in formal knowledge-graph projects, in plain Excel (or a Graph Modeler project):
 
 | Layer | Where it lives | What it provides |
 |---|---|---|
-| **Ontology** | The **Styles** worksheet, plus the **Lists** sheet's controlled vocabularies | The shared vocabulary: what kinds of things exist (actor, application and data store types), what kinds of relationships can connect them, a definition of each, and typed properties with fixed values |
-| **Semantic model** | The **SQL** worksheet | The mapping from spreadsheet rows to meaning. It decides which rows become entities and which become relationships, how Via and Protocol resolve to a relationship type, and which columns become typed facts. |
+| **Ontology** | The **Styles** worksheet (the **Styles** tab in Graph Modeler), plus the **Lists** sheet's controlled vocabularies | The shared vocabulary: what kinds of things exist (actor, application and data store types), what kinds of relationships can connect them, a definition of each, and typed properties with fixed values |
+| **Semantic model** | The **SQL** worksheet (the **SQL** tab in Graph Modeler) | The mapping from spreadsheet rows to meaning. It decides which rows become entities and which become relationships, how Via and Protocol resolve to a relationship type, and which columns become typed facts. |
 | **Knowledge graph** | The **RV-KGF JSON** export | The real entities and the links you can traverse between them. It carries the ontology for the types it uses, so the file describes itself. |
 
 The review prompt sits on top as a reasoning layer. It applies rules to the knowledge graph, using the ontology's definitions to interpret what it finds. See the [user guide](docs/user-guide.md#the-three-semantic-layers) for more.
 
-## Quick start
+## Quick start with Relationship Visualizer
 
 > [!TIP]
-> The toolkit runs inside [Relationship Visualizer](https://exceltographviz.com) **11.1 or later**, on **Windows only**. Relationship Visualizer also runs on macOS, but this toolkit reads its data through the SQL feature, which Microsoft supports only for Excel on Windows. Version 11.1 added properties on styles, which the toolkit relies on. If you haven't used Relationship Visualizer before, start with its website: it covers installing Graphviz, enabling macros, and using the ribbon and SQL worksheet.
+> In Relationship Visualizer, the toolkit needs version **11.1 or later**, on **Windows only**. Relationship Visualizer also runs on macOS, but this toolkit reads its data through the SQL feature, which Microsoft supports only for Excel on Windows. On a Mac or Linux, use [Graph Modeler](#quick-start-with-graph-modeler) instead. Version 11.1 added properties on styles, which the toolkit relies on. If you haven't used Relationship Visualizer before, start with its website: it covers installing Graphviz, enabling macros, and using the ribbon and SQL worksheet.
 
 1. **Fill in your data.** Make a copy of `Context Diagram Data.xlsx` and fill in these sheets:
    - Application Descriptions (usually from your EA tool);
@@ -99,21 +119,40 @@ The review prompt sits on top as a reasoning layer. It applies rules to the know
 5. **Open the knowledge graph.** On the **Data** ribbon tab, press **Knowledge Graph**. The JSON opens in your browser, where you can copy it or save it to a file. See [From Spreadsheet to Knowledge Graph](https://exceltographviz.com/blog/posts/knowledge-graph-export.html).
 6. **Run the review.** Give the knowledge graph and the [review prompt](prompts/Architecture_Design_Review_Prompt.md) to the AI of your choice. You get an architecture assessment report back [(see example)](examples/consumer-notifications/).
 
-The [user guide](docs/user-guide.md#running-the-toolkit) explains each step in more detail.
+The [user guide](docs/user-guide.md#with-relationship-visualizer) explains each step in more detail.
 
-You don't need to understand or change the SQL to use the toolkit. It reads the worksheets and builds the diagram. Change it only if you want to extend the data model.
+## Quick start with Graph Modeler
+
+> [!TIP]
+> [Graph Modeler](https://graphmodeler.com) runs on **Windows, macOS and Linux** and does not need Excel. The project files were made with Graph Modeler **1.7**. It is free for personal and other non-commercial use; using it for work [needs a commercial license](https://graphmodeler.com/pricing/). If you haven't used it before, start with its [Getting started](https://graphmodeler.com/docs/getting-started/) page.
+
+1. **Install Graph Modeler** from its [Download](https://graphmodeler.com/download/) page. Install [Graphviz](https://graphviz.org/download/) too if you want PNG or PDF files; the copy of Graphviz that comes with Graph Modeler draws SVG only.
+2. **Fill in your data.** As above, make a copy of `Context Diagram Data.xlsx` and fill it in, in Excel or LibreOffice.
+3. **Open the project.** In Graph Modeler, open `context-diagram-model-only.json` from this repository. Keep it in the same folder as the `images/` folder, so the node icons are found. (Open `context-diagram-model-and-data.json` instead if you want to see the sample diagram before running anything.)
+4. **Point it at your data.** The SQL names its data file `Context Diagram Data.xlsx`, without a folder. Graph Modeler looks for that name in the data folder chosen on the **SQL** tab, then beside the project file. Either choose the folder that holds your copy, or change the file name on the `SET DATA FILE` line.
+5. **Press Run SQL** on the **SQL** tab. The diagram appears on the **Diagram** tab. Check that it looks right before going further.
+6. **Get the knowledge graph.** Open the **Knowledge Graph** tab, and use its **Copy** or **Save as a file** menu.
+7. **Run the review.** As above, give the knowledge graph and the [review prompt](prompts/Architecture_Design_Review_Prompt.md) to the AI of your choice.
+
+The [user guide](docs/user-guide.md#with-graph-modeler) explains each step in more detail, and how to share the model with colleagues who only need to run it.
+
+---
+
+With either tool, you don't need to understand or change the SQL to use the toolkit. It reads the worksheets and builds the diagram. Change it only if you want to extend the data model.
 
 ## Repository contents
 
 | Path | What it is |
 |---|---|
 | `Relationship Visualizer.xlsm` | Relationship Visualizer, preconfigured with this toolkit's Styles and SQL worksheets |
+| `context-diagram-model-only.json` | A Graph Modeler project with the same styles, SQL, views and settings as the `.xlsm`, and no diagram rows. Open this one to run the toolkit against your own data. |
+| `context-diagram-model-and-data.json` | The same Graph Modeler project, plus the diagram rows from the sample data, so the Consumer Notifications diagram is shown as soon as it opens |
 | `Context Diagram Data.xlsx` | The default data workbook: a template to copy and a worked example (Consumer Notifications) |
-| `images/` | Node icons used by the styles (Tabler Icons, MIT License). Keep this folder next to the `.xlsm`, because the styles reference the icons by relative path. |
+| `images/` | Node icons used by the styles (Tabler Icons, MIT License). Keep this folder next to the `.xlsm` and the `.json` project files, because the styles reference the icons by relative path. |
 | `prompts/` | The architecture design review prompt, in Markdown and plain text |
 | `docs/user-guide.md` | The full user guide: concepts, workbook reference, diagram conventions, property reference and maintenance |
 | `docs/style-catalogue.md` | Every style, with its governance, properties and tooltip text (generated) |
-| `source/` | Text copies of the Styles worksheet (`styles.csv`) and the SQL queries (`sql/*.sql`), so changes can be reviewed on GitHub |
+| `source/` | Text copies of the Styles worksheet (`styles.csv`) and the SQL queries (`sql/*.sql`) as written for Relationship Visualizer, so changes can be reviewed on GitHub |
 | `examples/` | Worked examples. `consumer-notifications/` holds the context diagram (PDF, PNG and DOT source), the knowledge graph (pretty and minified JSON) and the AI assessment report (PDF) |
 
 ## Documentation
@@ -123,6 +162,7 @@ You don't need to understand or change the SQL to use the toolkit. It reads the 
 - **[Review prompt](prompts/Architecture_Design_Review_Prompt.md):** what the AI is asked to do.
 - **[Example assessment](examples/consumer-notifications/):** what the AI produces.
 - **[Relationship Visualizer documentation](https://exceltographviz.com):** installing Graphviz, the SQL worksheet, publishing and SVG options.
+- **[Graph Modeler documentation](https://graphmodeler.com/docs/):** the app's tabs, the SQL it supports, publishing, Simple mode and sharing. [Coming from the Excel tool](https://graphmodeler.com/docs/from-excel/) lists what differs from Relationship Visualizer.
 - **[RV-KGF schema](https://github.com/jjlong150/rv-kgf):** the knowledge graph format.
 - **[Contributing](CONTRIBUTING.md)** and **[Security](SECURITY.md)**.
 
@@ -135,7 +175,7 @@ The governance decisions in the style set are **demonstration choices**. For exa
 
 ## Supporting the project
 
-This toolkit and Relationship Visualizer are free, and always will be. If they save you time, here are a few ways to help other people find them. None of them is required, and all of them are appreciated.
+This toolkit and Relationship Visualizer are free, and always will be. (Graph Modeler is free for non-commercial use; buying a [commercial license](https://graphmodeler.com/pricing/) for work use also supports the project.) If they save you time, here are a few ways to help other people find them. None of them is required, and all of them are appreciated.
 
 - ⭐ **[Leave a 5-star review on SourceForge](https://sourceforge.net/projects/relationship-visualizer/reviews/).** Even a short sentence helps search engines see that the tool is trusted and actively used.
 - 🔗 **Link to [exceltographviz.com](https://exceltographviz.com) or this repository** from your blog, articles, documentation or team pages, and star the repository on GitHub. Inbound links are one of the strongest signals search engines use.

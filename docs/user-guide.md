@@ -2,11 +2,11 @@
 
 This guide explains how to model an application context diagram in a data workbook (a copy of the default **Context Diagram Data** workbook), and how each row is turned into a diagram element, a tooltip, and a fact in the JSON knowledge graph that feeds the AI architecture review.
 
-> **Related projects:** [Relationship Visualizer website](https://exceltographviz.com) (documentation for the underlying tool) · [Relationship Visualizer on GitHub](https://github.com/jjlong150/ExcelToGraphviz) · [RV-KGF knowledge graph schema](https://github.com/jjlong150/rv-kgf)
+> **Related projects:** [Relationship Visualizer website](https://exceltographviz.com) (documentation for the underlying tool) · [Relationship Visualizer on GitHub](https://github.com/jjlong150/ExcelToGraphviz) · [Graph Modeler website](https://graphmodeler.com) (documentation for the desktop app) · [RV-KGF knowledge graph schema](https://github.com/jjlong150/rv-kgf)
 
 ## Contents
 
-1. [How the toolkit fits together](#1-how-the-toolkit-fits-together), including [The three semantic layers](#the-three-semantic-layers) and [Running the toolkit](#running-the-toolkit)
+1. [How the toolkit fits together](#1-how-the-toolkit-fits-together), including [Relationship Visualizer or Graph Modeler](#relationship-visualizer-or-graph-modeler), [The three semantic layers](#the-three-semantic-layers), [Running the toolkit](#running-the-toolkit) ([with Relationship Visualizer](#with-relationship-visualizer) or [with Graph Modeler](#with-graph-modeler)) and [Views](#views)
 2. [Two layers of information: styles and rows](#2-two-layers-of-information-styles-and-rows)
 3. [Workbook reference](#3-workbook-reference), including the [data model at a glance](#data-model-at-a-glance)
 4. [How rows select styles](#4-how-rows-select-styles)
@@ -54,14 +54,36 @@ Each style definition has three parts, and each part has a job:
 
 Only the styles that are actually used in a diagram are exported to the JSON. This keeps the file small.
 
+### Relationship Visualizer or Graph Modeler
+
+The toolkit runs in either of two tools by the same author. Everything in this guide about the data workbook, the styles, the diagram and the review applies to both.
+
+- **[Relationship Visualizer](https://exceltographviz.com)** is a free, macro-enabled Excel workbook. The toolkit's copy is `Relationship Visualizer.xlsm`. It is free for any use, including commercial use.
+- **[Graph Modeler](https://graphmodeler.com)** is a desktop app for Windows, macOS and Linux that grew out of Relationship Visualizer. The toolkit's copy is a project file, `context-diagram-model-only.json`, made by opening the Relationship Visualizer workbook's exchange file in Graph Modeler and saving it. It is free for personal, educational and other non-commercial use; using it for work [needs a commercial license](https://graphmodeler.com/pricing/).
+
+The two tools use the same column names, the same style format, the same SQL extensions and the same RV-KGF knowledge graph format, so the same data workbook gives the same diagram and the same knowledge graph in either one. The main differences for this toolkit:
+
+| | Relationship Visualizer | Graph Modeler |
+|---|---|---|
+| Where the styles, SQL and rows live | Worksheets of the `.xlsm` workbook | Tabs of the app, saved in the `.json` project file |
+| Runs on | Windows only, for this toolkit (it reads the data workbook through a Microsoft database driver) | Windows, macOS and Linux. It reads `.xlsx` files itself, with no Excel needed. |
+| SQL engine | Excel's database driver (Access SQL) | SQLite, which reproduces the Access SQL that the toolkit uses. See [the SQL tab](https://graphmodeler.com/docs/sql/). |
+| Graphviz | Must be installed | An installed Graphviz draws every format; the copy included with the app draws SVG only. See [The included Graphviz](https://graphmodeler.com/docs/builtin-graphviz/). |
+| Sharing with people who only run the model | Give them the workbook | [Save a copy for sharing](https://graphmodeler.com/docs/sharing/), which can open in [Simple mode](https://graphmodeler.com/docs/simple-mode/) |
+
+In this guide, "the Styles worksheet" and "the SQL worksheet" also mean Graph Modeler's **Styles** and **SQL** tabs, and "the Data worksheet" means its **Data** tab. Graph Modeler's [Coming from the Excel tool](https://graphmodeler.com/docs/from-excel/) page lists every difference between the tools.
+
+> [!IMPORTANT]
+> Changes do not flow from Graph Modeler back to Relationship Visualizer. Graph Modeler opens Relationship Visualizer's exchange files, but cannot write them. If you change a style or a query and want to keep both tools in step, make the change in both. See [Keeping the text copies in sync](#83-keeping-the-text-copies-in-sync).
+
 ### The three semantic layers
 
 Knowledge-graph projects are usually built in three layers: an ontology, a semantic model, and the knowledge graph itself. This toolkit has all three, built in Excel.
 
 | Layer | In this toolkit | What it does | In formal terms |
 |---|---|---|---|
-| **Ontology** | Styles worksheet (Relationship Visualizer), plus the Lists sheet (data workbook) | Defines the shared vocabulary. It names the kinds of entity (actor, application and data store types) and the kinds of relationship (every edge style). It gives each a definition (the description) and typed properties with fixed values. The Lists sheet adds the allowed values for instance attributes, such as Data Classification and Failure Disposition. | The schema, or *TBox*: classes, relationship types and their attributes. It is a lightweight ontology, meaning it has controlled vocabularies and definitions, but no formal logic that software could infer new facts from. |
-| **Semantic model** | SQL worksheet (Relationship Visualizer) | Says how the spreadsheet data should be understood. It decides which rows are entities and which are relationships, joins Applications to Application Descriptions, resolves Via + Protocol to a relationship type, and turns columns into typed properties (including booleans). | A *mapping*: the rules that lift tabular data into graph form. Formal knowledge-graph stacks use languages such as R2RML for this job. |
+| **Ontology** | Styles worksheet (Relationship Visualizer) or Styles tab (Graph Modeler), plus the Lists sheet (data workbook) | Defines the shared vocabulary. It names the kinds of entity (actor, application and data store types) and the kinds of relationship (every edge style). It gives each a definition (the description) and typed properties with fixed values. The Lists sheet adds the allowed values for instance attributes, such as Data Classification and Failure Disposition. | The schema, or *TBox*: classes, relationship types and their attributes. It is a lightweight ontology, meaning it has controlled vocabularies and definitions, but no formal logic that software could infer new facts from. |
+| **Semantic model** | SQL worksheet (Relationship Visualizer) or SQL tab (Graph Modeler) | Says how the spreadsheet data should be understood. It decides which rows are entities and which are relationships, joins Applications to Application Descriptions, resolves Via + Protocol to a relationship type, and turns columns into typed properties (including booleans). | A *mapping*: the rules that lift tabular data into graph form. Formal knowledge-graph stacks use languages such as R2RML for this job. |
 | **Knowledge graph** | RV-KGF JSON export | Holds the real entities (your applications, actors and data stores) and the typed links between them, each with its own facts. | The instance data, or *ABox*. RV-KGF also embeds the ontology entries for every type it uses in its `styles` dictionary. |
 
 Two things make this more than a naming exercise:
@@ -77,6 +99,10 @@ Two things make this more than a naming exercise:
 The [review prompt](../prompts/Architecture_Design_Review_Prompt.md) is a fourth, reasoning layer on top. It applies rules to the knowledge graph (for example, "any edge whose encryption is `none` must be listed as a risk"), using the ontology's definitions to interpret what it finds.
 
 ### Running the toolkit
+
+The steps are the same in outline whichever tool you use: fill in a data workbook, run the SQL, check the diagram, export the knowledge graph, and give it to an AI with the review prompt.
+
+#### With Relationship Visualizer
 
 > [!NOTE]
 > **New to Relationship Visualizer?** This guide covers the toolkit's data model, styles and review, not the underlying tool. Before you start, spend some time on [exceltographviz.com](https://exceltographviz.com), which explains:
@@ -98,6 +124,67 @@ The [review prompt](../prompts/Architecture_Design_Review_Prompt.md) is a fourth
 6. **Run the review.** In the AI client of your choice, paste or attach the knowledge graph together with the [review prompt](../prompts/Architecture_Design_Review_Prompt.md). The AI returns the architecture assessment report. Check your organization's policy on sharing architecture data with AI services first; see [SECURITY.md](../SECURITY.md).
 
 To save the diagram and the knowledge graph as files together, use Relationship Visualizer's publishing controls. Tick **Graph** and **Knowledge Graph** (and **DOT** if you want the Graphviz source), then press **Publish**. All of them are produced from the same run, so they always match.
+
+#### With Graph Modeler
+
+> [!NOTE]
+> **New to Graph Modeler?** This guide covers the toolkit, not the app. Its [Getting started](https://graphmodeler.com/docs/getting-started/) page walks through a first project, and [Coming from the Excel tool](https://graphmodeler.com/docs/from-excel/) is written for people who know Relationship Visualizer.
+>
+> The project files were made with **Graph Modeler 1.7**. Graph Modeler runs on **Windows, macOS and Linux**, and reads the `.xlsx` data workbook itself, so it needs neither Excel nor Windows.
+>
+> **Licensing.** Graph Modeler is free for personal, educational, research and other non-commercial use. If you use it for work, you need a [commercial license](https://graphmodeler.com/pricing/). Relationship Visualizer remains free for any use.
+
+The repository holds two Graph Modeler project files. Both have the same styles, SQL, views and settings as `Relationship Visualizer.xlsm`:
+
+| File | What it holds | Open it when |
+|---|---|---|
+| `context-diagram-model-only.json` | The model, with no diagram rows | You want to run the toolkit against your own data. The diagram is empty until you press **Run SQL**. |
+| `context-diagram-model-and-data.json` | The model, plus the rows produced from the sample `Context Diagram Data.xlsx` | You want to see the Consumer Notifications diagram and its knowledge graph straight away, before running anything |
+
+1. **Install Graph Modeler.** Download it from the [Download](https://graphmodeler.com/download/) page. To publish PNG or PDF files, also install [Graphviz](https://graphviz.org/download/). Without it, Graph Modeler uses its own copy of Graphviz, which draws SVG only; see [The included Graphviz](https://graphmodeler.com/docs/builtin-graphviz/).
+2. **Fill in your data.** Complete a copy of the Context Diagram Data workbook, as described in [section 3](#3-workbook-reference). You can edit it in Excel or in LibreOffice Calc, as long as you save it as `.xlsx` and keep the sheet names and column headers.
+3. **Open the project.** In Graph Modeler, press **Open** in the left pane and choose `context-diagram-model-only.json`.
+
+   Keep the project file in the folder that holds `images/`. The node styles name their icons by a path from the project's folder, such as `images/person.png`, so the icons are only found when the folder is beside the project. If you save the project somewhere else, take a copy of `images/` with it.
+4. **Point the project at your data workbook.** On the **SQL** tab, the `SET DATA FILE` line names the data file as `Context Diagram Data.xlsx`, without a folder, and every query after it reads that file. Graph Modeler looks for a name without a folder in the data folder chosen on the SQL tab's toolbar first, then in the folder of the project file. So, either:
+   - **keep one folder per diagram**, each holding a copy of the data workbook named `Context Diagram Data.xlsx`, and choose that folder as the data folder before you run; or
+   - **rename the file on the `SET DATA FILE` line** to the name of your copy, then use **Save as** to keep a project for that diagram.
+
+   The first way leaves the project unchanged, so one project serves every diagram, which matches the "one Relationship Visualizer workbook, many data workbooks" approach above. See [Which file a line uses](https://graphmodeler.com/docs/sql/#which-file-a-line-uses).
+5. **Press Run SQL.** The queries read your data workbook and fill the **Data** tab, and the diagram is drawn on the **Diagram** tab.
+
+   Check the diagram before going further, for the same reasons as above: a missing connection, a node in the wrong boundary, or a duplicate node made by a typo. If a query fails, the left pane lists each line that had a problem and why.
+6. **Get the knowledge graph.** Open the **Knowledge Graph** tab. It shows the JSON for the view chosen under **Style view** in the left pane, as raw text or as a tree, with a count of characters, estimated tokens, nodes and edges at the bottom. Use the **Copy** menu to put it on the clipboard, or the **Save as a file** menu to write it to a file. **Pretty** is indented for reading; **Raw** is compact and uses fewer tokens. See [The Knowledge Graph tab](https://graphmodeler.com/docs/knowledge-graph/).
+7. **Run the review.** In the AI client of your choice, paste or attach the knowledge graph together with the [review prompt](../prompts/Architecture_Design_Review_Prompt.md). Check your organization's policy on sharing architecture data with AI services first; see [SECURITY.md](../SECURITY.md).
+
+To save the diagram and the knowledge graph as files together, press **Publish** in the left pane. The project is already set to write both the picture and the knowledge graph, so one publish writes a matching pair. **Publish all views** writes a set for every view. The picture format is set on the **Settings** tab, and is PNG in these project files; if you use the included Graphviz, change it to SVG. See [Publishing](https://graphmodeler.com/docs/publishing/).
+
+Save the project with **Save** or **Save as** only if you changed something you want to keep, such as the `SET DATA FILE` line. Saving after a run also stores the diagram rows produced from your data in the project file, so treat a saved project as being as sensitive as the data workbook; see [SECURITY.md](../SECURITY.md).
+
+##### Sharing the model with colleagues
+
+If other people need to draw diagrams from their own data workbooks, but should not change the styles or the SQL, use **Save a copy for sharing** (in the left pane, or on the **File** menu):
+
+1. Choose **The model only**, so the copy carries no rows from your data, and tick **opens in Simple mode**.
+2. Before it saves, Graph Modeler checks the SQL and lists the `SET DATA FILE` line, because the queries after it read that file whatever file the person chooses. Here that is intended, because the line names the file without a folder, so press **Save the copy anyway**.
+3. Give your colleague the copy together with the `images/` folder, and a blank copy of `Context Diagram Data.xlsx`.
+
+When they open the copy, Graph Modeler shows [Simple mode](https://graphmodeler.com/docs/simple-mode/): a smaller window with only the Diagram, Knowledge Graph and DOT tabs. They choose the folder that holds their `Context Diagram Data.xlsx`, press **Run**, check the diagram, and copy or publish the knowledge graph. Simple mode never changes the project. See [Save a copy for sharing](https://graphmodeler.com/docs/sharing/).
+
+Each person who uses Graph Modeler for work needs their own commercial license. Colleagues who would rather not need one can use `Relationship Visualizer.xlsm` instead, on Windows.
+
+### Views
+
+Both tools carry the same six views. A view is a named set of the styles that are in use; choosing one changes what is drawn and what goes into the knowledge graph, without changing the data. Each view is a column of Yes/No values on the Styles worksheet (or Styles tab). In Relationship Visualizer, choose the view in the **View** drop-down on the **Graphviz** ribbon tab; in Graph Modeler, choose it under **Style view** in the left pane.
+
+| View | Leaves out |
+|---|---|
+| `graph` | Nothing. This is the full diagram. |
+| `knowledge` | The legend and the title block. They help a person reading the picture, but are not part of the architecture, so this view gives a cleaner knowledge graph for the review. |
+| `no-notes` | The notes |
+| `no-legend-no-notes` | The legend, the title block and the notes |
+| `no-clusters` | The page border and the boundary clusters, so nodes are laid out freely |
+| `no-edges` | Every connection, leaving the nodes in their boundaries |
 
 ---
 
@@ -210,6 +297,8 @@ Controls the diagram's scaffolding. Each option has an **Enabled** toggle (TRUE/
 ### 3.2 Hidden Options
 
 Contains the **Memo Anchor** row. **Do not change or delete it.** It forces Excel's SQL driver to treat concatenated strings as Memo fields, which lifts the 255-character limit.
+
+Graph Modeler runs the queries on SQLite, which has no 255-character limit, so it does not need the Memo Anchor. The queries still read it, though, so keep the row even if you use only Graph Modeler.
 
 ### 3.3 Actors
 
@@ -618,6 +707,15 @@ Change `status` (and `preferred_alternative`, if needed) first, then update the 
 ### 8.3 Keeping the text copies in sync
 
 The `source/` folder holds text copies of what lives inside the Relationship Visualizer workbook: `styles.csv` (the Styles worksheet) and one `.sql` file per query on the SQL worksheet. Git can show line-by-line changes in these files, which it cannot do for `.xlsm`. Whenever you change a style or a query, update the matching file in `source/` in the same commit, then regenerate [style-catalogue.md](style-catalogue.md).
+
+The two Graph Modeler project files hold their own copies of the styles, SQL, views and settings, and must be kept in step too. Graph Modeler cannot write back to Relationship Visualizer, so changes have to start in the workbook or be made twice:
+
+1. Make the change in `Relationship Visualizer.xlsm`, and update `source/` as above.
+2. Export the workbook with **Export JSON** on Relationship Visualizer's **Exchange** ribbon tab, and open the exported file in Graph Modeler.
+3. Run the SQL against the default `Context Diagram Data.xlsx`, and save the project as `context-diagram-model-and-data.json` in the repository root.
+4. Use **Save a copy for sharing**, choose **The model only**, and save it as `context-diagram-model-only.json` beside it. Graph Modeler suggests a name ending in ` - model only`; change it, because the file names in this repository have no spaces.
+
+If you make a small change directly in Graph Modeler instead (on its Styles or SQL tab), make the same change in the workbook and in `source/`. The project files are JSON, so Git shows their changes line by line as well.
 
 ### 8.4 Adding a row-level attribute
 
